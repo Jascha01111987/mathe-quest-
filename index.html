@@ -3,7 +3,7 @@
 #attack{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));right:15px;border-radius:50%;width:90px;height:90px;background:radial-gradient(circle at 38% 23%,#c58c46,#6b4539);color:#fff3cd;border:3px double #ffe4a3;box-shadow:0 4px 16px #18312d77;touch-action:manipulation}#attack b{display:block;font:30px Georgia}#attack small{font-size:12px}#stage:has(#attack:not([hidden])) #message{bottom:114px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:85vw}#brand{color:#f9df9c;border-color:#bfac76}h1{color:#ffedc6}#hud{box-shadow:0 3px 18px #303f3236}
 @media(max-width:620px){#attack:not([hidden])~#message{bottom:116px;left:10%;right:10%;width:auto;max-width:none;text-align:center}}
 #evade{position:absolute;bottom:22px;right:113px;border-radius:50%;width:77px;height:77px;padding:0;background:#245459ed;color:#fff3cc;border:2px solid #daebc7;font-size:30px;touch-action:manipulation}#evade small{display:block;font-size:11px}@media(max-width:400px){#attack{width:75px;height:75px}#evade{width:66px;height:66px;right:96px}} #stage canvas{background:transparent}#health{position:absolute;left:16px;top:65px;display:flex;align-items:center;background:#142d37ee;border:1px solid #bfa777;border-radius:10px;padding:3px 11px}#heartIcons{color:#ff928e;font-size:24px;letter-spacing:2px;text-shadow:0 2px #78494b}#health.critical{border-color:#ff8985}#over{border-color:#b88879}#over h2{color:#ffd2b0}#sound{min-height:38px;padding:6px 11px}#stage:has(#over:not([hidden])) canvas{filter:saturate(.48) brightness(.71)}@media(max-width:620px){#health{top:55px;left:7px;padding:2px 5px}#heartIcons{font-size:18px;letter-spacing:0}#hud{top:87px}#brand{font-size:13px}#top{gap:3px}#sound{font-size:13px;padding:4px 7px}}@media(max-height:480px){#health{top:50px}#hud{top:51px;left:55%}}</style></head><body><main id="stage"><canvas id="view" aria-label="Dreidimensionale Kristallinseln"></canvas><div id="top"><span id="brand">✦ MATHE-QUEST</span><aside><button id="sound"></button><span id="purse"></span><button id="menu" hidden>Pause</button></aside></div>
-<section class="sheet" id="setup"><h1>Kristallinseln</h1><p>Drei Herzen für fünf Inseln. Finde die Herzquellen und öffne die Schatzkammer des Runenfürsten.</p><div id="heroes"></div><div class="row"><label>Klasse <select id="grade"></select></label><button id="rename">Name ändern</button></div><p class="minor" id="collection"></p><button class="gold" id="start">Insel betreten</button></section>
+<section class="sheet" id="setup"><h1>Kristallinseln</h1><p>Finde zu jeder Rechnung den passenden Kristall. Ein falscher Kristall kostet ein Herz. Herzquellen füllen unterwegs ein Herz wieder auf.</p><div id="heroes"></div><div class="row"><label>Klasse <select id="grade"></select></label><button id="rename">Name ändern</button></div><p class="minor" id="collection"></p><button class="gold" id="start">Insel betreten</button></section>
 <div id="health" role="img" hidden><span id="heartIcons"></span></div><section id="hud" hidden><small id="route"></small><div id="objective"></div></section><div id="pad" role="group" aria-label="Steuerknüppel" hidden><div id="stick"></div></div><button id="evade" hidden aria-label="Ausweichen">↷<small>Ausweichen</small></button><button hidden id="attack" aria-label="Schwert schwingen"><b>⚔</b><small>Angriff</small></button><div id="message" role="status" hidden></div>
 <section class="sheet" id="pause" hidden><h2>Spielpause</h2><div class="row"><button id="resume">Weiterspielen</button><button id="leave">Zur Heldenwahl</button></div></section>
 <section class="sheet" id="finish" hidden><div class="reward">🏆</div><h2>Schatz gefunden!</h2><p id="prize"></p><button class="gold" id="again">Zur nächsten Inselgruppe</button><div class="row"><button id="back">Heldenwahl</button></div></section><section class="sheet" id="over" hidden><h2>Alle Herzen verloren</h2><p id="result"></p><button class="gold" id="retry">Inselreise neu starten</button><div class="row"><button id="exitOver">Zur Heldenwahl</button></div></section></main><script src="./vendor/three-r160.min.js"></script><script>
@@ -49,10 +49,17 @@ function prepare(){question=puzzle(grade,state.level,step);const vals=[question[
 function start(){enableAudio();hearts=maxHearts;invulnerable=0;damageTime=-9;impactHold=0;fountains=[{i:1,x:-4,z:station(1)-2,used:false},{i:3,x:4,z:station(3)-2,used:false}];dodgeStart=-9;guardian=null;swing=-10;combatTime=0;load();step=0;player={x:0,z:-4.5};camZ=player.z;camX=0;heading=0;burst=null;screen('play');prepare()}
 function home(){guardian=null;swing=-10;screen('setup');load();step=0;player={x:0,z:-4};camZ=-6;camX=0;choices=[];$('start').focus()}
 $('retry').onclick=$('start').onclick=$('again').onclick=start;$('exitOver').onclick=home;$('menu').onclick=()=>{screen('pause');$('resume').focus()};$('resume').onclick=()=>screen('play');$('leave').onclick=$('back').onclick=home;
-function collect(g){if(g.off||taken)return;target=null;if(g.value!==question[1]){g.off=true;$('message').textContent=question[2];return}taken=true;burst={x:g.x,z:g.z,time:t};state.coins+=10;state.stars++;save();chime([440,554,659]);encounter()}
+function collect(g){
+ if(mode!=='play'||g.off||taken)return;
+ target=null;
+ if(g.value!==question[1]){g.off=true;loseHeart();return}
+ taken=true;burst={x:g.x,z:g.z,time:t};state.coins+=10;state.stars++;save();chime([440,554,659]);
+ $('objective').textContent=step===4?'Zur Schatztruhe!':'Über die Brücke!';
+ $('message').textContent=question[0]+' = '+fmt(g.value)+' · Richtig! +10 Münzen';
+}
 function finish(){chime([392,494,587,784]);const item=treasure[world];state.level++;state.coins+=20;save();screen('finish');$('prize').textContent=item+' und 20 Bonusmünzen gehören dir.';$('again').focus()}
 function walkable(x,z){if(guardian&&z>station(step)+6.65)return false;if(z< -6.9||z>station(5)+4)return false;const i=Math.max(0,Math.min(5,Math.round(z/spacing))),dz=Math.abs(z-station(i));if(i>step+(taken?1:0))return false;if(dz<=6.7&&Math.abs(x)<7.6-Math.max(0,dz-4)*.8)return true;if(Math.abs(x)>1.65)return false;return z>=0&&z<=station(step+(taken?1:0))}
-function update(dt){if(impactHold>0){impactHold=Math.max(0,impactHold-dt);return}combatTime+=dt;battle(dt);if(mode!=='play')return;let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,dz=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0)+joy.z;
+function update(dt){if(impactHold>0){impactHold=Math.max(0,impactHold-dt);return}combatTime+=dt;if(mode!=='play')return;let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,dz=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0)+joy.z;
  if(guardian&&(combatTime-swing<.52||combatTime-dodgeStart<.38)){dx=dz=0;target=null}if(dx||dz)target=null;
  if(target){let tx=target.x,tz=target.z;if(tz>station(step)+7&&player.z<station(step)+11){tx=0;tz=Math.abs(player.x)>1.3&&player.z<station(step)+6?station(step)+4:station(step)+13}
  dx=tx-player.x;dz=tz-player.z;if(Math.hypot(dx,dz)<.18){dx=dz=0;if(tx===target.x&&tz===target.z)target=null}}
@@ -156,11 +163,10 @@ function vitality(){
  $('health').setAttribute('aria-label',hearts+' von drei Herzen');
  $('health').classList.toggle('critical',hearts===1)
 }
-function damage(){
- if(mode!=='play'||invulnerable>0)return;
- hearts--;damageTime=t;invulnerable=1.25;impactHold=.075;tone(140,48,.25,'triangle',.13);vitality();
- if(!hearts){walking=false;screen('over');$('result').textContent=(step+(taken?1:0))+' von 5 Kristallen gesammelt. Deine verdienten Münzen bleiben dir.';$('retry').focus();chime([294,247,196]);return}
- $('message').textContent=hearts===1?'Letztes Herz! Weiche dem nächsten Angriff seitlich aus.':'Ein Herz verloren. Behalte die Wache im Blick.';combatUI()
+function loseHeart(){
+ hearts--;damageTime=t;tone(330,262,.18,'sine',.045);vitality();
+ if(hearts>0){$('message').textContent='Versuch es noch einmal. '+question[2];return}
+ walking=false;screen('over');$('result').textContent=question[0]+' = '+fmt(question[1])+'. Du hast '+step+' von 5 Kristallen gesammelt. Deine Münzen bleiben dir.';$('retry').focus();chime([294,247,196])
 }
 function heal(){
  const f=fountains.find(f=>f.i===step&&!f.used);
@@ -174,44 +180,10 @@ function drawFountain(f){
  prism(f.x,f.z,y-.31,.015,.46,6,'#ec7179','#f79390','#c35169',.34);
  if(hearts<maxHearts&&mode==='play')label(f.x,2.05,f.z,'♥ +1','#ffa6a8',f)
 }
-function bossWave(g,dt){
- if(g.phase==='charge'){if(g.timer<=0){g.phase='wave';g.timer=.85;g.waveHit=false;tone(112,40,.42,'triangle',.15);combatUI()}return}
- const age=clamp01(1-g.timer/.85),r=.35+age*5.4,d=Math.hypot(player.x-g.x,player.z-g.z);
- if(!g.waveHit&&Math.abs(d-r)<.55){g.waveHit=true;if(combatTime-dodgeStart<.4){counterUntil=combatTime+1.5;$('message').textContent='Über die Welle gesprungen! Jetzt kontern.'}else damage()}
- if(g.timer<=0&&mode==='play'){g.phase='recover';g.timer=.85;combatUI()}
-}
-
-const creatures=['Mooswicht','Bernsteinkäfer','Nebelwicht','Azurkäfer','Runenfürst'];
-function combatUI(){const active=mode==='play'&&guardian;$('attack').hidden=!active||guardian.phase==='fall';$('evade').hidden=$('attack').hidden;if(active){$('route').textContent=creatures[step]+(step===4?' · Endkampf':'');$('objective').textContent=guardian.phase==='fall'?'Wache besiegt!':'✦'.repeat(guardian.hp)+'　'+(guardian.phase==='charge'?'Runenwelle lädt!':guardian.phase==='wave'?'Über die Welle!':guardian.phase==='warn'?'Weich aus!':guardian.phase==='recover'?'Gegenangriff!':'Brückenwache')}}
-function encounter(){impactHold=0;dodgeStart=-9;counterUntil=-1;strikeUsed=true;invulnerable=.45;swing=-10;combatTime=0;guardian={x:0,z:station(step)+4,hp:step===4?5:step<2?2:3,phase:step===4?'charge':'follow',timer:step===4?1.35:.8,dx:0,dz:0,flash:0};combatUI();pulseBeat=-1;$('message').textContent=step===4?'Der Runenfürst bewacht die Truhe. Springe mit ↷ über seinen Ring!':'Schwert mit ⚔ oder Leertaste. Mit ↷ oder Umschalt weichst du aus.'}
+function combatUI(){$('attack').hidden=true;$('evade').hidden=true}
 let strikeSide=1,strikeUsed=false,dodgeStart=-9,dodgeX=0,dodgeZ=0,counterUntil=-1,duelZoom=0,impactHold=0;
 const clamp01=n=>Math.max(0,Math.min(1,n));
 function ease(n){n=clamp01(n);return n*n*(3-2*n)}
-function slide(actor,dx,dz){if(walkable(actor.x+dx,actor.z))actor.x+=dx;if(walkable(actor.x,actor.z+dz))actor.z+=dz}
-function evade(){if(mode!=='play'||!guardian||guardian.phase==='fall'||combatTime-dodgeStart<.85)return;
- const dx=guardian.x-player.x,dz=guardian.z-player.z,dist=Math.hypot(dx,dz)||1;
- let sx=joy.x+(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),sz=joy.z+(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0);
- if(Math.hypot(sx,sz)<.18){const side=player.x>1?-1:1;sx=dz/dist*side;sz=-dx/dist*side;if(!walkable(player.x+sx*2,player.z+sz*2)){sx=-sx;sz=-sz}}
- const len=Math.hypot(sx,sz)||1;dodgeX=sx/len;dodgeZ=sz/len;dodgeStart=combatTime;swing=-10;target=null;
-}
-function attack(){if(mode!=='play'||!guardian||guardian.phase==='fall'||combatTime-swing<.67||combatTime-dodgeStart<.35)return;
- tone(330,78,.14,'triangle',.035);swing=combatTime;strikeSide*=-1;strikeUsed=false;target=null;heading=Math.atan2(guardian.x-player.x,guardian.z-player.z)}
-function battle(dt){if(!guardian)return;const g=guardian;g.timer-=dt;g.flash=Math.max(0,g.flash-dt);invulnerable=Math.max(0,invulnerable-dt);
- const el=combatTime-swing,dodgeAge=combatTime-dodgeStart,dx=player.x-g.x,dz=player.z-g.z,d=Math.hypot(dx,dz)||.001;
- if(g.phase==='fall'){if(g.timer<=0){guardian=null;target=null;$('objective').textContent='Die Brücke ist frei!';$('route').textContent=worlds[world]+' · Wache besiegt';$('message').textContent=step===4?'Der Runenfürst ist besiegt. Öffne die Schatztruhe!':'Folge der Brücke zum nächsten Kristall.';combatUI()}return}
- if(dodgeAge>=0&&dodgeAge<.38){let speed=Math.sin(Math.PI*dodgeAge/.38)*9.8;slide(player,dodgeX*speed*dt,dodgeZ*speed*dt)}
- if(el>=.16&&el<.34&&d>1.1)slide(player,Math.sin(heading)*dt*3.6,Math.cos(heading)*dt*3.6);
- if(el>=.29&&el<.41&&!strikeUsed&&g.phase!=='charge'&&g.phase!=='wave'){const ahead=-(dx*Math.sin(heading)+dz*Math.cos(heading));if(d<2.38&&ahead>d*.34){
- tone(630,122,.12,'triangle',.11);strikeUsed=true;impactHold=.045;let counter=combatTime<counterUntil;counterUntil=-1;g.hp=Math.max(0,g.hp-(counter?2:1));g.flash=.22;g.dx=-dx/d;g.dz=-dz/d;g.phase=g.hp?'recoil':'fall';g.timer=g.hp?.48:.72;burst={x:g.x,z:g.z,time:t};$('message').textContent=counter?'Gekontert!':'Treffer!';combatUI();return}}
- if(step===4&&(g.phase==='charge'||g.phase==='wave')){bossWave(g,dt);return}
- if(g.phase==='recoil'){slide(g,g.dx*dt*g.timer*4.8,g.dz*dt*g.timer*4.8);if(g.timer<=0){g.phase=step===4&&g.hp===2&&!g.lastWave?'charge':'follow';g.timer=g.phase==='charge'?1.25:.22;if(g.phase==='charge')g.lastWave=true;combatUI()}return}
- if(g.phase==='follow'){if(d>1.65){slide(g,dx/d*dt*2.65,dz/d*dt*2.65)}if(d<3.25&&g.timer<=0){g.phase='warn';g.timer=.85;g.dx=dx/d;g.dz=dz/d;g.evaded=false;combatUI()}}
- else if(g.phase==='warn'&&g.timer<=0){g.phase='dash';g.timer=.48;combatUI()}
- else if(g.phase==='dash'){const p=clamp01(1-g.timer/.48),speed=(step%2?10.8:9.7)*Math.sin(Math.PI*p);slide(g,g.dx*speed*dt,g.dz*speed*dt);
- if(d<2.65&&dodgeAge>=0&&dodgeAge<.4&&!g.evaded){g.evaded=true;counterUntil=combatTime+1.45;$('message').textContent='Ausgewichen! Jetzt ist die Wache offen.'}
- if(d<1.23&&p>.14&&p<.92&&!g.evaded&&!invulnerable){slide(player,g.dx*.38,g.dz*.38);damage();if(mode==='over')return}
- if(g.timer<=0){g.phase='recover';g.timer=.78;combatUI()}}
- else if(g.phase==='recover'&&g.timer<=0){g.phase='follow';g.timer=.3}}
 const pigment=new Map();
 function shade(hex,f){const k=hex+Math.round(f*26);if(!pigment.has(k)){const n=parseInt(hex.slice(1),16);pigment.set(k,'rgb('+[n>>16,(n>>8)&255,n&255].map(v=>Math.min(255,Math.round(v*f))).join(',')+')')}return pigment.get(k)}
 // Latitude rings form rounded silhouettes. Each facet receives directional sunlight.
@@ -221,34 +193,6 @@ function oval(x,y,z,rx,ry,rz,color,turn=0,n=9){
  for(let j=0;j<4;j++)for(let i=0;i<n;i++){const k=(i+1)%n,p=rings[j][i],q=rings[j+1][i],r=rings[j+1][k],s=rings[j][k];let a=(j+.5)*Math.PI/4-Math.PI/2,b=(i+.5)*2*Math.PI/n-turn,ny=Math.sin(a),nz=Math.sin(b)*Math.cos(a),nx=Math.cos(b)*Math.cos(a);if(nx*(camX-x)+ny*(10-y)+nz*(camZ-15-z)<-.3)continue;face([p,q,r,s],shade(color,.78+.31*Math.max(-.6,ny*.78-nx*.46-nz*.43)))}
 }
 function ring(x,z,r,color){for(let i=0;i<18;i++){const a=i/18*6.283,b=(i+.78)/18*6.283;face([[x+r*Math.cos(a),.09,z+r*Math.sin(a)],[x+r*Math.cos(b),.09,z+r*Math.sin(b)],[x+(r-.09)*Math.cos(b),.09,z+(r-.09)*Math.sin(b)],[x+(r-.09)*Math.cos(a),.09,z+(r-.09)*Math.sin(a)]],color)}}
-function renderGuardian(){const g=guardian,bug=step%2===1,w=g.phase==='warn'?ease(1-g.timer/.85):0,p=g.phase==='dash'?clamp01(1-g.timer/.48):0,jump=Math.sin(Math.PI*p),recoil=g.phase==='recoil'?Math.sin(Math.PI*clamp01(1-g.timer/.48)):0,fall=g.phase==='fall'?ease(1-g.timer/.72):0,land=g.phase==='recover'?Math.max(0,Math.sin(Math.PI*clamp01((.78-g.timer)/.24))):0;
- if(step===4){const charge=g.phase==='charge',wave=g.phase==='wave';if(charge||wave){const radius=wave?.35+5.4*clamp01(1-g.timer/.85):.96+.12*Math.sin(t*12);ring(g.x,g.z,radius,'#ffe591');ring(g.x,g.z,Math.max(.18,radius-.18),'#de86b6')}
- for(let k=0;k<5;k++){let a=k*1.256+t*.45;crystal(g.x+1.04*Math.cos(a),g.z+1.04*Math.sin(a),.4,'#f0ba7b',a)}prism(g.x,g.z,2.12,.44,.21,8,'#ffc978','#b68f5b','#dca968',.55);
- }
- if(step===4)figureScale=[g.x,g.z,1.28];
- const hop=jump*(bug?.21:.32),y=.82+.045*Math.sin(combatTime*8)-w*.25+hop+recoil*.24-land*.13-fall*.42,col=g.flash>.13?'#fff5cd':['#87aa59','#cb813e','#ae86c8','#588fa7','#866696'][step];prism(g.x,g.z,.07,.79,.015,10,'#689169','#689169','#689169',.79,0,.6);if(g.phase==='warn')ring(g.x,g.z,1.6+.4*Math.sin(combatTime*9),'#ffce69');const dir=['warn','dash'].includes(g.phase)?Math.atan2(g.dx,g.dz):Math.atan2(player.x-g.x,player.z-g.z),stretch=1+w*.13+land*.19;
- oval(g.x,y,g.z,.82*stretch,(bug?.49:.71)*(1-w*.32-land*.25-fall*.58+jump*.12),.67+jump*.16,col,dir);
- if(!bug){
- // Forest wardens brace their feet, draw back the staff, then bring it down.
- const co=Math.cos(dir),si=Math.sin(dir),stroke=g.phase==='warn'?-w:g.phase==='dash'?-1+2*ease(p):g.phase==='recover'?ease(g.timer/.78):0;
- const loc=(a,b,c)=>[g.x+a*co+c*si,b,g.z-a*si+c*co];
- const ball=(a,b,c,rx,ry,rz,color)=>oval(...loc(a,b,c),rx,ry,rz,color,dir);
- const staffY=y+.54-stroke*.19,reach=.20+stroke*.24;
- ball(0,y+.68,.07,.43,.46,.4,col);ball(0,y+.94,-.04,.47,.25,.44,'#596747');
- for(let side of [-1,1]){ball(side*.17,y+.73,.428,.061,.092,.051,'#362f36');ball(side*.46,.19+hop,-side*(.19+w*.13),.27,.18,.32,'#645442')}
- ball(.49,y+.39,reach,.22,.28,.24,col);ball(.67,staffY,reach+.17,.19,.17,.18,'#b19364');
- const rod=(l,a,b)=>loc(.67+a,staffY+l*(.83-stroke*.93)+b,reach+.17+l*(.44+stroke*.59));
- for(let j=0;j<6;j++){const a=j*Math.PI/3,b=a+Math.PI/3,at=(l,k)=>rod(l,.083*Math.cos(k),.083*Math.sin(k));face([at(-.35,a),at(1.26,a),at(1.26,b),at(-.35,b)],j<3?'#89664a':'#c09963')}
- oval(...rod(1.28,0,0),.20,.21,.19,'#d6bc75');
- if(g.phase==='recover'&&g.timer>.53)ring(g.x,g.z,.65+(.78-g.timer)*4,'#d7bb86');
- return
- }
- for(let side of [-1,1])for(let leg=0;leg<(bug?3:1);leg++){const stride=g.phase==='follow'?Math.sin(combatTime*10+leg*2+side)*.17:0,lx=side*(.55+w*.18+leg*.04),lz=(leg-(bug?1:0))*.34+stride-jump*.27;
- oval(g.x+lx*Math.cos(dir)+lz*Math.sin(dir),.19+hop+Math.max(0,stride),g.z-lx*Math.sin(dir)+lz*Math.cos(dir),.16,.15,.27,'#5c5844',dir)}
- if(g.phase==='recover'&&g.timer>.53)ring(g.x,g.z,.65+(.78-g.timer)*4,'#d7bb86');
- 
- for(let side of [-1,1]){let x=g.x+side*.28*Math.cos(dir)+.5*Math.sin(dir),z=g.z-side*.28*Math.sin(dir)+.5*Math.cos(dir);oval(x,y+.13,z,.105,.17,.11,'#293e3b');oval(x-.025,y+.2,z-.04,.036,.05,.04,'#fff7da');if(bug)oval(g.x+side*.34,y+.38,g.z,.41,.19,.66,col);else prism(g.x+side*.31,g.z,y+.49,.22,.55,5,'#f4dc91','#ccaa69','#aa965a',0)}
-}
 function avatar(){const el=combatTime-swing,dodgeAge=combatTime-dodgeStart,slash=el>=0&&el<.66,windup=ease(el/.20),sweep=ease((el-.20)/.20),rest=ease((el-.40)/.26),arc=slash?1.22+strikeSide*(-1.8*windup+3.55*sweep-1.75*rest):1.22;
  const lean=slash?Math.sin(Math.PI*sweep)*.28:0,dip=slash?(.12*windup-.12*rest):0,hop=guardian&&dodgeAge>=0&&dodgeAge<.38?Math.sin(Math.PI*dodgeAge/.38):0;
  const x=player.x,z=player.z,H=heading,cs=Math.cos(H),sn=Math.sin(H),stride=walking&&mode==='play'?Math.sin(t*12):0,y=.07*Math.abs(stride)+.02*Math.sin(t*2.8)+hop*.27,tint=invulnerable>0&&guardian&&Math.sin(combatTime*18)>0?'#fbdfaf':outfits[hero];
@@ -268,9 +212,7 @@ function avatar(){const el=combatTime-swing,dodgeAge=combatTime-dodgeStart,slash
  function sleeve(a,b,r,col){let dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz)||1,m=Math.hypot(dx,dz)||1,u=[dz/m,0,-dx/m],v=[-dy*dx/(len*m),m/len,-dy*dz/(len*m)];
  const end=(o,k)=>o.map((n,i)=>n+r*(u[i]*Math.cos(k)+v[i]*Math.sin(k)));for(let i=0;i<6;i++){let k=i*Math.PI/3,j=k+Math.PI/3;face([end(a,k),end(b,k),end(b,j),end(a,j)],shade(col,.88+.15*Math.cos(k)))}}
  sleeve(shoulder,elbow,.16,tint);sleeve(elbow,hand,.115,'#99754f');oval(...hand,.14,.15,.14,'#dca882');
- const blade=(l,side,h)=>pos(hx+ax*l-az*side,hy+h+l*(slash?.50-.72*sweep+.52*rest:.51),hz+az*l+ax*side);
- face([blade(.12,-.17,0),blade(.12,.17,0),blade(.22,.15,0),blade(.22,-.15,0)],'#edbf61');face([blade(.2,-.085,0),blade(1.22,0,0),blade(.27,0,.06)],'#effaf9');face([blade(.27,0,.06),blade(1.22,0,0),blade(.2,.085,0)],'#8fc4c8');
- if(slash&&el>.24&&el<.38){for(let i=0;i<5;i++){let a=arc-strikeSide*i*.14,b=a-strikeSide*.13;const v=(angle,r)=>pos(hx+r*Math.cos(angle),hy+.12,hz+r*Math.sin(angle));face([v(a,1.22),v(b,1.22),v(b,1.07+i*.02),v(a,1.07+i*.02)],'#ffe6a3')}}
+ const staff=pos(.58,0,.42+.13*stride);prism(staff[0],staff[2],.08,.055,1.65,6,'#997248','#78563b','#ad8557');oval(staff[0],1.79,staff[2],.12,.17,.12,'#7dccb4');
 }
 function label(x,y,z,title,color,action){let p=project(x,y,z);if(p&&p.d>2)sprites.push({p,title,color,action})}
 function frame(now){t=now/1000;const dt=Math.min(.05,t-last);last=t;if(mode==='play')update(dt);
@@ -289,7 +231,7 @@ function frame(now){t=now/1000;const dt=Math.min(.05,t-last);last=t;if(mode==='p
  const scenery=faces.length;for(let k=0;k<scenery;k++)faces[k].far=true;
  for(let i=Math.max(0,step-1);i<=Math.min(step+2,5);i++)if(station(i)>camZ-12)island(i);
  for(const f of fountains)if(f.i===step&&mode!=='setup')drawFountain(f);
- avatar();if(guardian){renderGuardian();figureScale=null}
+ avatar();
  if(mode==='setup'){for(let i=0;i<3;i++)crystal((i-1)*4.8,2,1.35,gemColors[i],t+i)}
  else if(!taken){choices.forEach((g,i)=>{if(g.off)return;crystal(g.x,g.z,1.45,gemColors[i],t+i);label(g.x,3.6,g.z,fmt(g.value),gemColors[i],g)})}
  else if(mode==='play'&&!guardian){const z=station(step+1);label(0,step===4?2.7:1.6,z,step===4?'Schatztruhe':'Weiter ✦','#ffe099',{x:0,z})}
@@ -302,15 +244,14 @@ function frame(now){t=now/1000;const dt=Math.min(.05,t-last);last=t;if(mode==='p
  if(mode==='play'&&guardian&&guardian.phase!=='fall'){const beat=Math.floor(combatTime/(step===4?.57:.82));if(beat!==pulseBeat){pulseBeat=beat;tone(beat%4===0?86:66,44,.13,'sine',step===4?.075:.044)}}
  requestAnimationFrame(frame)}
 cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;const x=e.clientX,y=e.clientY;
- if(guardian){const p=project(guardian.x,.88,guardian.z);if(p&&Math.hypot(x-p.x,y-p.y)<Math.max(25,scale/p.d*1.1)){if(Math.hypot(player.x-guardian.x,player.z-guardian.z)>2.55)target=guardian;else attack();return}}
  const hit=hits.find(h=>Math.abs(x-h.x)<=h.w/2&&y>=h.y-24&&y<=h.bottom+6);if(hit){target=hit.action;return}
  const v=(height*.49-y)/scale,f=(10*.92+v*10*.392)/(.392-v*.92);if(f<2||f>80)return;let z=camZ-15+f,wx=camX+(x-width/2)*(f*.92+10*.392)/scale;if(walkable(wx,z))target={x:wx,z}});
 function resetPad(){pointer=null;joy={x:0,z:0};$('stick').style.transform=''}
 function movePad(e){const rect=$('pad').getBoundingClientRect(),dx=e.clientX-rect.left-rect.width/2,dy=e.clientY-rect.top-rect.height/2,m=Math.max(rect.width*.29,Math.hypot(dx,dy));joy={x:dx/m,z:-dy/m};$('stick').style.transform='translate('+joy.x*25+'px,'+(-joy.z*25)+'px)'}
 $('pad').onpointerdown=e=>{pointer=e.pointerId;$('pad').setPointerCapture(pointer);movePad(e)};$('pad').onpointermove=e=>{if(pointer===e.pointerId)movePad(e)};$('pad').onpointerup=$('pad').onpointercancel=$('pad').onlostpointercapture=resetPad;
-document.addEventListener('keydown',e=>{if(mode==='play'){if(guardian&&['Shift','x','X'].includes(e.key)){e.preventDefault();if(!e.repeat)evade();return}if(guardian&&[' ','Enter','OK'].includes(e.key)){e.preventDefault();if(!e.repeat)attack();return}if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','a','s','d','w'].includes(e.key)){e.preventDefault();keys[e.key]=true}else if(e.key==='Escape')$('menu').click();return}if(e.target.tagName==='SELECT'||!e.key.startsWith('Arrow'))return;const items=Array.from(document.querySelectorAll('button,select')).filter(b=>b.offsetWidth);if(items.length){let pos=items.indexOf(document.activeElement),direction=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;e.preventDefault();items[(pos+direction+items.length)%items.length].focus()}});
+document.addEventListener('keydown',e=>{if(mode==='play'){if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','a','s','d','w'].includes(e.key)){e.preventDefault();keys[e.key]=true}else if(e.key==='Escape')$('menu').click();return}if(e.target.tagName==='SELECT'||!e.key.startsWith('Arrow'))return;const items=Array.from(document.querySelectorAll('button,select')).filter(b=>b.offsetWidth);if(items.length){let pos=items.indexOf(document.activeElement),direction=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;e.preventDefault();items[(pos+direction+items.length)%items.length].focus()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')$('menu').click()});
 document.addEventListener('keyup',e=>delete keys[e.key]);window.addEventListener('blur',()=>{if(mode==='play')$('menu').click()});
-$('attack').onclick=attack;$('evade').onclick=evade;
+
 soundLabel();$('collection').title=worldRenderer?'Three.js · WebGL':'Canvas 3D';heroes();load();requestAnimationFrame(frame);
 </script></body></html>
