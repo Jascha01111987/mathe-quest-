@@ -1,31 +1,17 @@
-<!doctype html>
-<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142f33"><title>Mathe-Quest · Die Schatzreise</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#112c30;color:#fff6de;font:17px/1.45 "Trebuchet MS",system-ui,sans-serif}main{max-width:940px;margin:auto;padding:16px}header,.row,.strip{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header{padding:0 2px 12px}header strong{letter-spacing:.12em;font-size:.95rem}#stats{color:#ffdc81;font-weight:bold}.vista{position:relative;isolation:isolate;height:clamp(155px,29vh,290px);overflow:hidden;border-radius:18px 18px 0 0;background:#a6d8cf}.vista canvas{width:100%;height:100%;image-rendering:pixelated}.sign{position:absolute;bottom:12px;left:14px;background:#173a34;color:#fff2c0;border:2px solid #85a977;border-radius:7px;padding:4px 12px;font-weight:bold}.panel{border:1px solid #56736b;border-top:0;background:#203e40;border-radius:0 0 18px 18px;padding:clamp(16px,3vw,30px)}h1,h2{font-family:Georgia,serif;line-height:1.1;margin:0 0 10px}h1{font-size:clamp(32px,6vw,54px)}h2{font-size:clamp(26px,4vw,38px)}p{margin:8px 0 15px}label,legend{font-weight:bold}fieldset{margin:16px 0;padding:0;border:0}legend{margin-bottom:7px}.heroes,.answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}button,select{font:inherit;font-weight:bold;border:2px solid #71948a;border-radius:10px;color:#fff6de;background:#29494a;padding:10px;cursor:pointer;min-height:46px}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:2px}button:focus,select:focus{box-shadow:0 0 0 2px #132c30,0 0 0 4px #fbe0a0}button[aria-pressed=true]{background:#d5e9bb;color:#17392c;border-color:#c6e8ac}.heroes button{overflow-wrap:anywhere}.ico{display:block;font-size:30px}.gold{background:#ffce68;color:#332e20;border-color:#ffd985;box-shadow:0 3px 0 #af7530}.muted,footer{color:#c5d7cd}footer{font-size:14px;margin:14px 0}.strip{border-top:1px solid #58756e;margin-top:18px;padding-top:14px}.answers{grid-template-columns:1fr 1fr}.answers button{font-size:25px;background:#f7edce;color:#183837}.answers button:disabled{opacity:.55}.equation{text-align:center;font-weight:bold;font-size:clamp(30px,6vw,52px);margin:14px 0}progress{width:100%;height:12px;accent-color:#ffcc69}#feedback{min-height:25px;color:#ffe49b}#relics{color:#ffdc81}button[hidden],[hidden]{display:none!important}@media(max-width:520px){main{padding:10px}.heroes{grid-template-columns:repeat(2,1fr)}.heroes .ico{display:inline;font-size:22px;margin-right:4px}.panel{padding:15px}.row{gap:8px}.vista{height:150px}}
-</style></head><body><main><header><strong>⚔ MATHE-QUEST</strong><span id="stats"></span></header><div class="vista"><canvas id="land" width="400" height="108" aria-hidden="true"></canvas><span class="sign" id="region"></span></div>
-<section class="panel" id="setup"><h1>Die Schatzreise</h1><p>Fünf Rechenrätsel führen dich zum Schatz dieser Welt.</p><fieldset><legend>Wer zieht ins Abenteuer?</legend><div class="heroes" id="heroes"></div></fieldset><div class="row"><label>Schulklasse <select id="grade"></select></label><button id="rename">Held umbenennen</button></div><div class="strip"><button class="gold" id="start">Abenteuer starten</button><span id="relics"></span></div></section>
-<section class="panel" id="game" hidden><div class="row"><h2 id="world"></h2><strong id="counter"></strong></div><progress id="progress" max="5" value="0" aria-label="Gelöste Rätsel"></progress><p id="story"></p><div class="equation" id="question"></div><div class="answers" id="answers"></div><p role="status" id="feedback"></p><div class="row"><button id="home">Heldenauswahl</button><button class="gold" id="next" hidden>Weiter</button></div></section>
-<section class="panel" id="win" hidden><h2>Schatz gefunden!</h2><p id="prize"></p><div class="row"><button class="gold" id="again">Nächstes Level</button><button id="back">Heldenauswahl</button></div></section><footer>Tippen oder mit Pfeiltasten und OK spielen · Spielstand auf diesem Gerät</footer></main><script>
+<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#122d3a"><title>Mathe-Quest · Kristallinseln</title><style>
+*{box-sizing:border-box}html,body{margin:0;overflow:hidden;background:#183747;color:#fff9df;font:16px/1.35 "Trebuchet MS",system-ui,sans-serif}#stage{position:fixed;inset:0;isolation:isolate}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}button,select{font:inherit;font-weight:700;cursor:pointer;border:1px solid #91afa1;background:#193d47;color:#fff7db;border-radius:12px;min-height:44px;padding:8px 14px}button:focus-visible,select:focus-visible{outline:3px solid #ffe790}button:active{transform:translateY(2px)}[hidden]{display:none!important}#top{position:absolute;inset:14px 16px auto;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}#brand,#purse,#menu{background:#15333eed;color:#fff3ca;padding:9px 14px;border:1px solid #84a99a;border-radius:12px;font-weight:bold}#brand{letter-spacing:.08em}#menu{pointer-events:auto}#top aside{display:flex;gap:6px;align-items:center}.sheet{position:absolute;bottom:max(3vh,12px);left:max(3vw,12px);width:min(470px,calc(100% - 24px));max-height:calc(100% - 65px);overflow:auto;background:#123039f5;border:1px solid #97b7a3;box-shadow:0 12px 40px #0c252c66;border-radius:22px;padding:clamp(14px,2.5vw,26px)}h1,h2{font-family:Georgia,serif;line-height:1;margin:0 0 9px;font-size:clamp(30px,5vw,55px)}p{margin:8px 0 12px}#heroes,.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}#heroes button{flex:1;overflow-wrap:anywhere;padding:8px}button[aria-pressed=true]{background:#c2e8cc;color:#133b35}.gold{border:1px solid #ffe290;background:#ffcd68;color:#33281a;width:100%;box-shadow:0 3px #ac7b34}.minor{font-size:14px;color:#d2e3d7}#hud{position:absolute;top:68px;left:50%;transform:translateX(-50%);text-align:center;background:#13343deF;border:1px solid #9dbfb0;border-radius:16px;padding:9px 16px;min-width:min(310px,94vw);pointer-events:none}#objective{font-size:clamp(22px,3.6vw,39px);font-weight:bold}#message{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);max-width:min(380px,59vw);width:max-content;background:#163740ed;padding:8px 14px;border-radius:10px;text-align:center;pointer-events:none}#pad{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:15px;width:112px;height:112px;border:2px solid #eaffdac2;border-radius:50%;background:#153842aa;touch-action:none;display:grid;place-items:center;font-size:24px;user-select:none}#stick{width:45px;height:45px;border:2px solid #eef4c3;border-radius:50%;background:#6b9686;pointer-events:none}.hint{color:#ffdc8a}.reward{font-size:42px}@media(max-width:620px){#top{inset:8px 8px auto}#brand,#purse,#menu{padding:7px 9px}#hud{top:57px}#message{bottom:24px;left:auto;right:10px;transform:none;font-size:14px}#pad{width:94px;height:94px}.sheet{bottom:10px}.minor{font-size:13px}}@media(max-height:480px){.sheet{top:57px;bottom:6px;width:420px}.sheet h1{font-size:28px}#hud{top:8px;min-width:160px;padding:4px 8px}#hud #objective{font-size:23px}#brand{font-size:13px}}
+</style></head><body><main id="stage"><canvas id="view" aria-label="Dreidimensionale Kristallinseln"></canvas><div id="top"><span id="brand">✦ MATHE-QUEST</span><aside><span id="purse"></span><button id="menu" hidden>Pause</button></aside></div>
+<section class="sheet" id="setup"><h1>Kristallinseln</h1><p>Steuere deinen Helden über schwebende Inseln. Sammle die richtigen Zahlenkristalle und finde die Schatztruhe.</p><div id="heroes"></div><div class="row"><label>Klasse <select id="grade"></select></label><button id="rename">Name ändern</button></div><p class="minor" id="collection"></p><button class="gold" id="start">Insel betreten</button></section>
+<section id="hud" hidden><small id="route"></small><div id="objective"></div></section><div id="pad" role="group" aria-label="Steuerknüppel" hidden><div id="stick"></div></div><div id="message" role="status" hidden></div>
+<section class="sheet" id="pause" hidden><h2>Spielpause</h2><div class="row"><button id="resume">Weiterspielen</button><button id="leave">Zur Heldenwahl</button></div></section>
+<section class="sheet" id="finish" hidden><div class="reward">🏆</div><h2>Schatz gefunden!</h2><p id="prize"></p><button class="gold" id="again">Zur nächsten Inselgruppe</button><div class="row"><button id="back">Heldenwahl</button></div></section></main><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const icons=['🧙','🛡️','🦊','🐉'], defaults=['Mira','Leo','Fina','Drako'];
 const worlds=['Zahlenwald','Kristallhöhle','Drachenbrücke','Wolkenschloss','Sternenturm'];
 const treasure=['🍃 Smaragdblatt','💎 Mondkristall','🐲 Drachenschuppe','🗝️ Wolkenschlüssel','🌟 Sternenkrone'];
-const objectives=['Finde den Wegweiser am Waldrand.','Entziffere die Runen im Fels.','Repariere die Brücke über den Fluss.','Öffne das Tor mit dem Zahlenschloss.','Löse das Siegel der Schatztruhe.'];
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let names=read('mq-hero-names',defaults.map((n,i)=>icons[i]+' '+n));
-let hero=Number(read('mq-last-hero',0)),grade=Number(read('mq-last-grade',1)),state,step,solved,world;
-if(!(hero>=0&&hero<4))hero=0;if(!(grade>=1&&grade<=6))grade=1;
-function stats(){$('stats').textContent='🪙 '+state.coins+'　⭐ '+state.stars}
-function load(){state=read('mq-'+hero+'-'+grade,{level:1,coins:0,stars:0});world=(state.level-1)%5;stats();$('region').textContent='Level '+state.level+' · '+worlds[world];$('relics').textContent=state.level===1?'Schatztruhe leer':treasure.slice(0,Math.min(5,state.level-1)).join(' · ');draw()}
-function save(){write('mq-'+hero+'-'+grade,state);stats()}
-function show(k){['setup','game','win'].forEach(id=>$(id).hidden=id!==k)}
-function button(box,label,click){const b=document.createElement('button');b.textContent=label;b.onclick=click;box.appendChild(b);return b}
-function heroes(){const box=$('heroes');box.innerHTML='';names.forEach((name,i)=>{const b=button(box,'',()=>{hero=i;write('mq-last-hero',i);heroes();load();box.children[i].focus()});const icon=document.createElement('span');icon.className='ico';icon.textContent=icons[i];b.appendChild(icon);b.appendChild(document.createTextNode(name.replace(/^\S+\s+/,'')));b.setAttribute('aria-pressed',String(hero===i))})}
-$('rename').onclick=()=>{const n=prompt('Wie soll dein Held heissen?',names[hero].replace(/^\S+\s+/,''));if(n&&n.trim()){names[hero]=icons[hero]+' '+n.trim().slice(0,30);write('mq-hero-names',names);heroes();load()}};
-for(let i=1;i<=6;i++)$('grade').add(new Option(i+'. Klasse',i));$('grade').value=grade;
-$('grade').onchange=function(){grade=Number(this.value);write('mq-last-grade',grade);load()};
 const rand=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function puzzle(g,l,slot){
  const t=Math.min(l-1,9), max=[0,Math.min(20,10+2*t),Math.min(100,30+10*t),150+70*t,1000+250*t,400+60*t,600+100*t][g];
@@ -38,35 +24,95 @@ function puzzle(g,l,slot){
  return mode%2?[a+b+' − '+a,b,'Wie viel fehlt von '+a+' bis '+(a+b)+'?']:[a+' + '+b,a+b,'Zerlege die zweite Zahl in kleine Schritte.'];
 }
 function fmt(n){return String(n).replace('.',',')}
-function task(){
- solved=false;const p=puzzle(grade,state.level,step),value=p[1],unit=p[0].includes(',')?0.1:1;
- $('world').textContent=worlds[world];$('counter').textContent='Rätsel '+(step+1)+' von 5';$('story').textContent=objectives[step];$('progress').value=step;$('question').textContent=p[0]+' = ?';$('feedback').textContent='';$('next').hidden=true;
- const values=[value];while(values.length<4){let n=Math.round((value+rand(-8,8)*unit)*10)/10;if(n>=0&&!values.includes(n))values.push(n)}
- for(let i=3;i>0;i--){const j=rand(0,i);[values[i],values[j]]=[values[j],values[i]]}
- const box=$('answers');box.innerHTML='';values.forEach(n=>button(box,fmt(n),function(){if(solved)return;if(n!==value){this.disabled=true;$('feedback').textContent=p[2];box.querySelector('button:not(:disabled)').focus();return}solved=true;step++;state.coins+=10;state.stars++;if(step===5){state.coins+=20;state.level++}save();$('progress').value=step;$('feedback').textContent='Richtig! Du erhältst 10 Münzen.';Array.from(box.children).forEach(b=>b.disabled=true);$('next').textContent=step===5?'Truhe öffnen':'Weiter';$('next').hidden=false;$('next').focus();draw()}));draw();box.firstChild.focus();
-}
-function start(){step=0;load();show('game');task()}
-$('start').onclick=$('again').onclick=start;
-$('next').onclick=()=>{if(!solved)return;if(step<5){task();return}show('win');$('prize').textContent=treasure[world]+' gehört dir! In der Truhe liegen ausserdem 20 Bonusmünzen.';$('again').focus()};
-$('home').onclick=$('back').onclick=()=>{step=0;show('setup');load();$('start').focus()};
-function draw(){
- const c=$('land').getContext('2d'),w=400,h=108;
- const sky=['#b2e4d3','#b7b9ea','#eebd9a','#a9dff4','#8c99d2'][world];
- function block(x,y,width,height,color){c.fillStyle=color;c.fillRect(x,y,width,height)}
- function poly(points,color){c.fillStyle=color;c.beginPath();points.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill()}
- block(0,0,w,h,sky);block(301,10,17,17,'#ffdf99');block(298,14,23,9,'#ffdf99');
- [18,115,209,342].forEach((x,i)=>{let y=12+(i%3)*5;block(x,y,30,4,'#edf3d9');block(x+8,y-3,13,4,'#edf3d9')});
- for(let i=-1;i<8;i++){let x=i*68+(i%2)*5,y=20+(i*i%19);poly([[x-46,77],[x,y],[x+64,77]],'#779fa1');poly([[x,y],[x+64,77],[x+19,68]],'#638e95');poly([[x-10,y+12],[x,y],[x+12,y+11],[x+4,y+8],[x,y+11],[x-4,y+8]],'#dce6d6')}
- poly([[0,60],[50,55],[95,65],[165,53],[218,65],[283,48],[350,56],[400,47],[400,108],[0,108]],'#557e70');
- for(let i=0;i<48;i++){let x=(i*53)%405,y=55+(i*11)%18;poly([[x-4,y+7],[x,y-5],[x+4,y+7]],'#3f685f')}
- poly([[0,77],[80,72],[145,83],[208,68],[265,75],[320,63],[400,71],[400,108],[0,108]],'#85a35d');
- poly([[185,108],[229,92],[269,89],[291,79],[329,72],[324,71],[283,77],[261,85],[218,87],[157,108]],'#efd392');
- function tower(x,y){block(x,y,12,25,'#dacdaa');block(x+8,y,4,25,'#acaa91');poly([[x-3,y],[x+6,y-13],[x+15,y]],'#655375');block(x+5,y+6,3,6,'#4a5355')}
- block(307,53,39,15,'#c7bc9e');for(let x=308;x<345;x+=6)block(x,50,3,5,'#d9cdad');tower(304,43);tower(340,40);tower(321,33);block(326,12,1,10,'#554055');block(327,13,8,4,'#d8894c');
- for(let i=0;i<18;i++){let x=i<11?i*10:354+(i-11)*10,y=77+(i*17)%27,sz=10+(i*7)%14;block(x-1,y-4,3,7,'#6a5941');poly([[x-sz/2,y],[x,y-sz],[x+sz/2,y]],'#214f47');poly([[x-sz/2,y],[x,y-sz],[x,y]],'#326453');poly([[x-sz*.37,y-sz*.43],[x,y-sz*1.2],[x+sz*.37,y-sz*.43]],'#386d57')}
- const k=Math.min(step||0,5),x=[166,198,226,256,282,310][k],y=[98,90,86,83,76,68][k];
- block(x,y-8,5,5,'#ffd8a1');block(x-1,y-10,7,3,'#50364a');block(x-1,y-3,7,5,['#7954ac','#476da5','#bc6230','#447a49'][hero]);block(x,y+2,2,2,'#3d3b42');block(x+4,y+2,2,2,'#3d3b42');
-}
-document.addEventListener('keydown',function(e){var key=e.keyCode;if(key<37||key>40)return;if(document.activeElement.tagName==='SELECT')return;var items=Array.prototype.slice.call(document.querySelectorAll('button:not(:disabled),select')).filter(function(x){return x.offsetWidth>0}),cur=document.activeElement,rect=cur.getBoundingClientRect(),best=null,score=Infinity;items.forEach(function(x){if(x===cur)return;var p=x.getBoundingClientRect(),dx=p.left+p.width/2-rect.left-rect.width/2,dy=p.top+p.height/2-rect.top-rect.height/2,along=key===37?-dx:key===39?dx:key===38?-dy:dy,cross=key===37||key===39?dy:dx;if(along>5&&along+Math.abs(cross)*3<score){score=along+Math.abs(cross)*3;best=x}});if(best||items.length){e.preventDefault();(best||items[0]).focus()}});
-heroes();load();$('heroes').children[hero].focus();
+const cv=$('view'),ctx=cv.getContext('2d'), palettes=[
+ ['#94c775','#537f6b','#367d59','#68aa73','#79d4d0','#ffe29e'],
+ ['#90adbe','#746486','#735687','#b08cca','#acb6e1','#fff0ca'],
+ ['#e2b375','#966d5d','#997954','#d79b5c','#83c9d4','#fff0b0'],
+ ['#b0d495','#718895','#528c86','#8cb69c','#9cd8f3','#fff3b9'],
+ ['#9ca5c0','#665f84','#655a87','#968fca','#828eba','#ffdcab']];
+const gemColors=['#67efff','#ffb46b','#cc9bff'], outfits=['#9854c4','#457ec3','#e77e38','#65ac61'];
+let hero=Math.min(3,Math.max(0,Number(read('mq-last-hero',0))||0)),grade=Math.min(6,Math.max(1,Number(read('mq-last-grade',1))||1));
+let names=read('mq-hero-names',defaults.map((n,i)=>icons[i]+' '+n)),state,palette,world;
+let mode='setup',step=0,player={x:0,z:-4},camZ=-6,camX=0,target=null,keys={},joy={x:0,z:0},pointer=null;
+let question,choices=[],taken=false,t=0,last=0,walking=false,heading=0,width,height,scale,faces=[],sprites=[],hits=[],burst=null;
+const spacing=19,station=i=>i*spacing;
+function save(){write('mq-'+hero+'-'+grade,state);stats()}
+function stats(){$('purse').textContent='🪙 '+state.coins+'　⭐ '+state.stars}
+function load(){state=read('mq-'+hero+'-'+grade,{coins:0,stars:0,level:1});world=(state.level-1)%5;palette=palettes[world];stats();$('collection').textContent='Level '+state.level+' · '+worlds[world]+(state.level>1?' · '+treasure.slice(0,Math.min(state.level-1,5)).join(' · '):'')}
+function heroes(){const box=$('heroes');box.innerHTML='';names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(i===hero));b.onclick=()=>{hero=i;write('mq-last-hero',hero);heroes();load();box.children[i].focus()};box.appendChild(b)})}
+for(let i=1;i<=6;i++)$('grade').add(new Option(i+'.',i));$('grade').value=grade;$('grade').onchange=e=>{grade=Number(e.target.value);write('mq-last-grade',grade);load()};
+$('rename').onclick=()=>{let n=prompt('Wie heisst dein Held?',names[hero].replace(/^\S+\s+/,''));if(n&&n.trim()){names[hero]=icons[hero]+' '+n.trim().slice(0,30);write('mq-hero-names',names);heroes()}};
+function screen(m){mode=m;keys={};target=null;resetPad();['setup','pause','finish'].forEach(id=>$(id).hidden=id!==m);['menu','hud','pad','message'].forEach(id=>$(id).hidden=m!=='play')}
+function prepare(){question=puzzle(grade,state.level,step);const vals=[question[1]],unit=question[0].includes(',')? 0.1 : 1;while(vals.length<3){const n=Math.round((question[1]+rand(-7,7)*unit)*10)/10;if(n>=0&&!vals.includes(n))vals.push(n)}for(let i=2;i>0;i--){let j=rand(0,i);[vals[i],vals[j]]=[vals[j],vals[i]]}choices=vals.map((value,i)=>({x:(i-1)*4.8,z:station(step)+2,value,off:false}));taken=false;$('route').textContent=worlds[world]+' · Kristall '+(step+1)+' / 5';$('objective').textContent=question[0]+' = ?';$('message').textContent=step?'Gehe zum richtigen Kristall.':'Ziehe den Steuerknüppel, nutze die Pfeiltasten oder tippe auf einen Kristall.'}
+function start(){load();step=0;player={x:0,z:-4.5};camZ=player.z;camX=0;heading=0;burst=null;screen('play');prepare()}
+function home(){screen('setup');load();step=0;player={x:0,z:-4};camZ=-6;camX=0;choices=[];$('start').focus()}
+$('start').onclick=$('again').onclick=start;$('menu').onclick=()=>{screen('pause');$('resume').focus()};$('resume').onclick=()=>screen('play');$('leave').onclick=$('back').onclick=home;
+function collect(g){if(g.off||taken)return;target=null;if(g.value!==question[1]){g.off=true;$('message').textContent=question[2];return}taken=true;burst={x:g.x,z:g.z,time:t};state.coins+=10;state.stars++;save();$('objective').textContent=step===4?'Öffne die Truhe!':'Über die Brücke!';$('message').textContent=step===4?'Der Schatz wartet am Ende der goldenen Brücke.':'Richtig! +10 Münzen. Folge der goldenen Brücke.'}
+function finish(){const item=treasure[world];state.level++;state.coins+=20;save();screen('finish');$('prize').textContent=item+' und 20 Bonusmünzen gehören dir.';$('again').focus()}
+function walkable(x,z){if(z< -6.9||z>station(5)+4)return false;const i=Math.max(0,Math.min(5,Math.round(z/spacing))),dz=Math.abs(z-station(i));if(i>step+(taken?1:0))return false;if(dz<=6.7&&Math.abs(x)<7.6-Math.max(0,dz-4)*.8)return true;if(Math.abs(x)>1.65)return false;return z>=0&&z<=station(step+(taken?1:0))}
+function update(dt){let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,dz=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0)+joy.z;
+ if(dx||dz)target=null;
+ if(target){let tx=target.x,tz=target.z;if(tz>station(step)+7&&player.z<station(step)+11){tx=0;tz=Math.abs(player.x)>1.3&&player.z<station(step)+6?station(step)+4:station(step)+13}
+ dx=tx-player.x;dz=tz-player.z;if(Math.hypot(dx,dz)<.18){dx=dz=0;if(tx===target.x&&tz===target.z)target=null}}
+ const len=Math.hypot(dx,dz);walking=len>.02;if(walking){heading=Math.atan2(dx,dz);let speed=dt*7.3/Math.max(1,len),x=player.x+dx*speed,z=player.z+dz*speed;if(walkable(x,player.z))player.x=x;if(walkable(player.x,z))player.z=z}
+ if(!taken){for(const g of choices)if(!g.off&&(!target||!('value' in target)||target.value===g.value)&&Math.hypot(player.x-g.x,player.z-g.z)<1.15){collect(g);break}}
+ if(taken&&player.z>station(step)+13.1&&step<4){step++;target=null;prepare()}
+ if(taken&&step===4&&Math.hypot(player.x,player.z-station(5))<1.9)finish();
+ camZ+=(player.z-camZ)*Math.min(1,5*dt);camX+=(player.x*.26-camX)*Math.min(1,5*dt)}
+function project(x,y,z){let f=z-camZ+15,up=y-10,d=f*.92-up*.392;if(d<1)return null;return {x:width*.5+(x-camX)*scale/d,y:height*.49-(up*.92+f*.392)*scale/d,d}}
+function face(points,color){const p=points.map(v=>project(...v));if(p.some(v=>!v))return;faces.push({p,color,d:p.reduce((n,v)=>n+v.d,0)/p.length})}
+function prism(x,z,y,r,h,n,top,light,dark,r2=r,angle=0,stretch=1){const a=[],b=[];for(let i=0;i<n;i++){let k=i*2*Math.PI/n+angle,dx=Math.cos(k),dz=Math.sin(k)*stretch;a.push([x+dx*r,y,z+dz*r]);b.push([x+dx*r2,y+h,z+dz*r2])}for(let i=0;i<n;i++){let j=(i+1)%n;face([a[i],a[j],b[j],b[i]],i%3===0?dark:i%3===1?light:top)}if(r2>0)face(b,top)}
+function box(x,y,z,sx,sy,sz,colors){const [a,b,c]=colors,l=x-sx/2,r=x+sx/2,f=z-sz/2,k=z+sz/2,h=y+sy;face([[l,y,f],[r,y,f],[r,h,f],[l,h,f]],b);const side=x>camX?l:r;face([[side,y,k],[side,y,f],[side,h,f],[side,h,k]],c);face([[l,h,f],[r,h,f],[r,h,k],[l,h,k]],a)}
+function tree(x,z,h){prism(x,z,0,.28,h*.52,5,'#aa8055','#93674e','#735742');for(let i=0;i<3;i++)prism(x,z,h*(.24+.22*i),h*(.32-i*.055),h*.55,6,palette[3],palette[2],palette[1],0,.3+i*.24)}
+function crystal(x,z,size,color,time){let y=.5+Math.sin(time*2)*.17;prism(x,z,y,.04,size*.65,5,color,'#e1faff',color,size*.56,time*.65);prism(x,z,y+size*.65,size*.56,size,5,color,'#fff2d5',color,.01,time*.65)}
+function island(i){let z=station(i);
+ // Flat, bevelled octagonal rim with layers of exposed rock.
+ const edge=[[-5,-7],[5,-7],[8,-4],[8,4],[5,7],[-5,7],[-8,4],[-8,-4]];
+ const ring=(y,s)=>edge.map(([x,d])=>[x*s,y,z+d*s]);let top=ring(0,1),rim=ring(-.65,1.02),rock=ring(-2.6,.85),tip=ring(-5,.42);
+ const rockStart=faces.length;for(let j=0;j<8;j++){let k=(j+1)%8;face([top[j],top[k],rim[k],rim[j]],palette[2]);face([rim[j],rim[k],rock[k],rock[j]],j%2?'#9a886e':'#b19c7e');face([rock[j],rock[k],tip[k],tip[j]],j%2?palette[1]:'#596c70')}
+ face(top,palette[0]);
+ // A spring spills over the front edge of each floating island.
+ for(let band=0;band<4;band++){const x=-3.2+band*.24;
+ face([[x,.03,z-4.7],[x+.26,.03,z-4.7],[x+.26,.03,z-7],[x,.03,z-7]],band%2?'#9eecde':'#7ad4d4');
+ face([[x,.02,z-7.03],[x+.26,.02,z-7.03],[x+.36,-4.5+Math.sin(t*2+band)*.24,z-7.37],[x-.05,-4.6,z-7.37]],band%2?'#a2e7e0':'#73ced6')}
+ for(let j=rockStart;j<faces.length;j++)faces[j].ground=true;
+ // A winding trail of stepping stones connects each landing to its bridge.
+ for(let j=0;j<7;j++){let d=j*1.9-5.7;prism(Math.sin(j+i)*.53,z+d,.015,.65,.04,6,'#ddd1a4','#baa580','#a29b81',.65,.2,.64)}
+ for(let j=0;j<5;j++){let x=(j%2?1:-1)*(5.7+j%3*.45),dz=[-3.8,-3.9,4.2,4.3,-.8][j];if(world===1)crystal(x,z+dz,1.5+j*.28,'#bb90e5',j);else tree(x,z+dz,2.25+(i+j)%3*.55)}
+ for(let j=0;j<9;j++){let x=Math.sin(4.2*j+i)*6,dz=Math.cos(7*j+i)*5;prism(x,z+dz,.04,.13,.21,4,j%2?'#ffe37e':'#ffb8b4','#fff4c0','#d98a6c',.05)}
+ if(i<5){let open=i<step||i===step&&taken;for(let j=0;j<(open?8:2);j++)box(0,-.32,z+7+j*.69,3.6,.34,.61,['#f2c878','#a16b45','#845c49']);for(let j of [-1,1]){box(j*1.9,0,z+6.7,.25,1.3,.25,['#fee3a3','#936342','#aa7651']);if(open)box(j*1.9,.85,z+9.4,.12,.14,5.5,['#fff1ae','#d6ab73','#ad885c'])}}
+ if(i===5){box(0,.1,z,2,1.15,1.4,['#ffc76f','#a86937','#815137']);box(0,1.25,z,2.1,.38,1.5,['#ffde83','#bd844a','#bd844a']);box(0,.65,z-.73,.4,.52,.12,['#ffdf70','#ffe595','#b98e37'])}}
+function avatar(){let {x,z}=player,walk=walking&&mode==='play'?Math.sin(t*12):0,body=outfits[hero],y=Math.abs(walk)*.09;prism(x,z,.065,.49,.018,9,'#679368','#679368','#679368',.49,0,.65);
+ // Rotate the character's local coordinates into the movement direction.
+ function limb(lx,ly,lz,w,h,d,colors){let co=Math.cos(heading),si=Math.sin(heading);let v=(a,b,c)=>[x+a*co+c*si,y+b,z-a*si+c*co];let ring=b=>[v(lx-w/2,b,lz-d/2),v(lx+w/2,b,lz-d/2),v(lx+w/2,b,lz+d/2),v(lx-w/2,b,lz+d/2)],a=ring(ly),b=ring(ly+h);for(let i=0;i<4;i++){let j=(i+1)%4;face([a[i],a[j],b[j],b[i]],colors[i%2+1])}face(b,colors[0])}
+ const boots=['#6b5245','#543e3c','#755443'],coat=[body,body,'#484f71'],skin=hero===3?['#a4ce78','#85b169','#79a35f']:hero===2?['#ffab58','#e78b4c','#b46838']:['#ffd6a1','#e9b786','#ca976f'];
+ for(let s of [-1,1]){limb(.18*s,.1+Math.max(0,walk*s)*.17,walk*s*.16,.26,.4,.36,boots);limb(.4*s,.56,walk*-s*.17,.2,.51,.22,coat)}
+ limb(0,.42,0,.71,.74,.51,coat);limb(0,1.16,0,.63,.57,.58,skin);for(let s of [-1,1])limb(s*.15,1.42,.301,.073,.1,.04,boots);
+ if(hero===0){prism(x,z,y+1.69,.54,.13,8,body,body,'#5b4783');prism(x,z,y+1.76,.37,.64,6,body,'#b490db','#674b92',0)}
+ else if(hero===1){limb(0,1.65,0,.72,.26,.66,['#eff2db','#9aaeb1','#768c97']);limb(-.46,.48,.1,.23,.63,.52,['#f6d979','#708caa','#576d88'])}
+ else for(let s of [-1,1])limb(s*.23,1.69,-.07,.17,.32,.21,skin)}
+function label(x,y,z,title,color,action){let p=project(x,y,z);if(p&&p.d>2)sprites.push({p,title,color,action})}
+function frame(now){t=now/1000;const dt=Math.min(.05,t-last);last=t;if(mode==='play')update(dt);
+ width=cv.clientWidth;height=cv.clientHeight;const ratio=Math.min(window.devicePixelRatio||1,1.6);if(cv.width!==Math.round(width*ratio)||cv.height!==Math.round(height*ratio)){cv.width=Math.round(width*ratio);cv.height=Math.round(height*ratio)}ctx.setTransform(ratio,0,0,ratio,0,0);
+ scale=Math.min(width*1.34,height*1.35);faces=[];sprites=[];hits=[];
+ const bg=ctx.createLinearGradient(0,0,0,height);bg.addColorStop(0,palette[4]);bg.addColorStop(.52,'#f9eac4');bg.addColorStop(1,'#9dd4cd');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);ctx.fillStyle='#fff3c9';ctx.beginPath();ctx.arc(width*.79,height*.17,Math.min(width,height)*.066,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<11;i++){let x=((i*193+t*(4+i%3))%(width+160))-80,y=height*(.1+(i%5)*.07);ctx.fillStyle='#ffffff82';ctx.beginPath();ctx.ellipse(x,y,35+i%4*9,5+i%3*2,0,0,Math.PI*2);ctx.fill()}
+ for(let j=0;j<13;j++){let x=(j-6)*12,z=camZ+48+(j%3)*12;prism(x,z,-8,7,12+(j*j)%8,6,'#92b6aa','#aac3b3','#83aca4',.3,.4)}
+ for(let i=Math.max(0,step-1);i<=Math.min(step+2,5);i++)if(station(i)>camZ-12)island(i);
+ avatar();
+ if(mode==='setup'){for(let i=0;i<3;i++)crystal((i-1)*4.8,2,1.35,gemColors[i],t+i)}
+ else if(!taken){choices.forEach((g,i)=>{if(g.off)return;crystal(g.x,g.z,1.45,gemColors[i],t+i);label(g.x,3.6,g.z,fmt(g.value),gemColors[i],g)})}
+ else if(mode==='play'){const z=station(step+1);label(0,step===4?2.7:1.6,z,step===4?'Schatztruhe':'Weiter ✦','#ffe099',{x:0,z})}
+ if(burst&&t-burst.time<1){let d=t-burst.time;for(let i=0;i<8;i++){let a=i*Math.PI/4;prism(burst.x+Math.cos(a)*d*2,burst.z+Math.sin(a)*d*2,1+d*3,.13,.25,4,'#fff5aa','#ffdc65','#ffe79d',0)}}
+ faces.sort((a,b)=>(b.ground?1:0)-(a.ground?1:0)||b.d-a.d);for(const f of faces){ctx.beginPath();f.p.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=f.color;ctx.fill();ctx.strokeStyle=f.color;ctx.lineWidth=.5;ctx.stroke()}
+ for(const s of sprites){let p=s.p,size=Math.max(17,Math.min(34,scale/p.d*.94));ctx.font='bold '+size+'px system-ui';let w=ctx.measureText(s.title).width+18,h=size+11;ctx.fillStyle='#173c46';ctx.fillRect(p.x-w/2,p.y-h/2,w,h);ctx.fillStyle=s.color;ctx.fillRect(p.x-w/2,p.y+h/2-3,w,3);ctx.fillStyle='#fffbe5';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.title,p.x,p.y);let ground=project(s.action.x,.1,s.action.z);hits.push({x:p.x,y:p.y,w:Math.max(w,43),bottom:ground.y,action:s.action})}
+ requestAnimationFrame(frame)}
+cv.addEventListener('pointerdown',e=>{if(mode!=='play')return;const x=e.clientX,y=e.clientY;const hit=hits.find(h=>Math.abs(x-h.x)<=h.w/2&&y>=h.y-24&&y<=h.bottom+6);if(hit){target=hit.action;return}
+ const v=(height*.49-y)/scale,f=(10*.92+v*10*.392)/(.392-v*.92);if(f<2||f>80)return;let z=camZ-15+f,wx=camX+(x-width/2)*(f*.92+10*.392)/scale;if(walkable(wx,z))target={x:wx,z}});
+function resetPad(){pointer=null;joy={x:0,z:0};$('stick').style.transform=''}
+function movePad(e){const rect=$('pad').getBoundingClientRect(),dx=e.clientX-rect.left-rect.width/2,dy=e.clientY-rect.top-rect.height/2,m=Math.max(rect.width*.29,Math.hypot(dx,dy));joy={x:dx/m,z:-dy/m};$('stick').style.transform='translate('+joy.x*25+'px,'+(-joy.z*25)+'px)'}
+$('pad').onpointerdown=e=>{pointer=e.pointerId;$('pad').setPointerCapture(pointer);movePad(e)};$('pad').onpointermove=e=>{if(pointer===e.pointerId)movePad(e)};$('pad').onpointerup=$('pad').onpointercancel=$('pad').onlostpointercapture=resetPad;
+document.addEventListener('keydown',e=>{if(mode==='play'){if(['ArrowUp','ArrowDown','ArrowRight','ArrowLeft','a','s','d','w'].includes(e.key)){e.preventDefault();keys[e.key]=true}else if(e.key==='Escape')$('menu').click();return}if(e.target.tagName==='SELECT'||!e.key.startsWith('Arrow'))return;const items=Array.from(document.querySelectorAll('button,select')).filter(b=>b.offsetWidth);if(items.length){let pos=items.indexOf(document.activeElement),direction=['ArrowLeft','ArrowUp'].includes(e.key)?-1:1;e.preventDefault();items[(pos+direction+items.length)%items.length].focus()}});
+document.addEventListener('keyup',e=>delete keys[e.key]);window.addEventListener('blur',()=>{if(mode==='play')$('menu').click()});
+heroes();load();requestAnimationFrame(frame);
 </script></body></html>
